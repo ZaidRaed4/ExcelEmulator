@@ -1,0 +1,7 @@
+xlwings
+mss
+pillow
+numpy
+pywin32
+keyboard
+vgamepad
