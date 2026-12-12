@@ -1,5 +1,4 @@
 xlwings
-mss
 pillow
 numpy
 pywin32

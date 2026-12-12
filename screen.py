@@ -102,8 +102,11 @@ class Screen:
         ]
 
     def close(self):
-        self.book.close()
-        self.app.quit()
+        for step in (self.book.close, self.app.quit):
+            try:
+                step()
+            except Exception:
+                pass
 
 
 if __name__ == "__main__":
