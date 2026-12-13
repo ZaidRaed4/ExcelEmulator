@@ -49,11 +49,18 @@ class XboxPad:
         for attempt in range(attempts):
             try:
                 self._pad = vgamepad.VX360Gamepad()
+                self._settle()
                 return
             except Exception as error:
                 if attempt == attempts - 1:
                     raise PadUnavailable("Virtual controller could not be plugged in. Try restarting Windows.") from error
                 time.sleep(0.5)
+
+    def _settle(self):
+        self._pad.left_joystick(x_value=1, y_value=0)
+        self._pad.update()
+        self._pad.reset()
+        self._pad.update()
 
     def apply(self, buttons, triggers, sticks):
         pad = self._pad
