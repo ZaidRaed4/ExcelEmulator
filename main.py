@@ -17,6 +17,7 @@ def parse_args():
     parser.add_argument("--pixel-size", type=int, default=8)
     parser.add_argument("--capture", choices=(WINDOW, SCREEN), default=WINDOW)
     parser.add_argument("--no-pad", action="store_true", help="only mirror the picture, no controller")
+    parser.add_argument("--no-dither", action="store_true", help="flat colours instead of dithered shading")
     parser.add_argument("--list", action="store_true", help="show open windows and exit")
     return parser.parse_args()
 
@@ -57,7 +58,7 @@ def run(args):
             if image is None:
                 time.sleep(0.1)
                 continue
-            screen.draw(to_values(image, args.width, args.height, args.mode))
+            screen.draw(to_values(image, args.width, args.height, args.mode, not args.no_dither))
             frames += 1
             elapsed = time.perf_counter() - started
             if elapsed >= 1:

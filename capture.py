@@ -16,6 +16,7 @@ PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 CONSOLE_CLASSES = {"ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS", "PseudoConsoleWindow"}
 WINDOW = "window"
 SCREEN = "screen"
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
 
 
 class WindowClosed(Exception):
@@ -82,13 +83,21 @@ def find_window(text):
     return max(matches, key=lambda hwnd: area(win32gui.GetWindowRect(hwnd)))
 
 
-def to_values(image, width, height, mode):
-    pixels = np.asarray(image.convert("RGB").resize((width, height), Image.BOX), dtype=np.int32)
+def dither_pattern(width, height):
+    tiles = (-(-height // BAYER.shape[0]), -(-width // BAYER.shape[1]))
+    return np.tile((BAYER + 0.5) / BAYER.size - 0.5, tiles)[:height, :width, np.newaxis]
+
+
+def to_values(image, width, height, mode, dither=True):
+    pixels = np.asarray(image.convert("RGB").resize((width, height), Image.BOX), dtype=np.float32)
     if mode == COLOUR:
-        levels = (pixels + STEP // 2) // STEP
+        shifted = pixels / STEP + 0.5
+        if dither:
+            shifted += dither_pattern(width, height)
+        levels = np.clip(np.floor(shifted), 0, LEVELS - 1).astype(np.int32)
         values = levels[..., 0] * LEVELS * LEVELS + levels[..., 1] * LEVELS + levels[..., 2]
     else:
-        values = (pixels[..., 0] * 299 + pixels[..., 1] * 587 + pixels[..., 2] * 114) // 1000
+        values = (pixels[..., 0] * 299 + pixels[..., 1] * 587 + pixels[..., 2] * 114).astype(np.int32) // 1000
     return values.tolist()
 
 
